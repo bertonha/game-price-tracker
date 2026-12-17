@@ -35,7 +35,7 @@ export default function CollectionToolbar({
         type="button"
         onClick={onClearAll}
         disabled={!gamesCount}
-        className="rounded-lg border border-red-200 px-3 py-1.5 text-red-600 text-sm transition-colors hover:bg-red-50 disabled:opacity-40 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30"
+        className="rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-50 disabled:opacity-40 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/30"
       >
         Clear list
       </button>
@@ -52,7 +52,7 @@ export default function CollectionToolbar({
         <option value="release-oldest">Sort: Oldest first</option>
       </select>
       {gamesCount > 0 && (
-        <span className="ml-auto text-gray-400 text-xs">
+        <span className="ml-auto text-xs text-gray-400">
           {hasActiveFilters
             ? `${displayedCount} of ${gamesCount} game${gamesCount !== 1 ? "s" : ""}`
             : `${gamesCount} game${gamesCount !== 1 ? "s" : ""} saved`}

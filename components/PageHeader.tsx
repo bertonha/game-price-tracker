@@ -9,7 +9,7 @@ export default function PageHeader({ isLoggedIn, onSignOut }: Props) {
   return (
     <div className="mb-6">
       <div className="mb-1 flex items-center justify-between gap-4">
-        <h1 className="font-medium text-2xl">Game Price Tracker</h1>
+        <h1 className="text-2xl font-medium">Game Price Tracker</h1>
         <div className="flex items-center gap-2">
           {isLoggedIn ? (
             <>
@@ -37,7 +37,7 @@ export default function PageHeader({ isLoggedIn, onSignOut }: Props) {
           )}
         </div>
       </div>
-      <p className="text-gray-500 text-sm">
+      <p className="text-sm text-gray-500">
         Compare prices across Steam BR, Nuuvem &amp; Instant Gaming
       </p>
     </div>

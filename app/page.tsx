@@ -121,7 +121,7 @@ export default function HomePage() {
       <div className="mb-3">
         <SearchBar onAdd={addGame} />
       </div>
-      <p className="mb-5 text-gray-400 text-xs">
+      <p className="mb-5 text-xs text-gray-400">
         Accepts game names, Steam URLs (store.steampowered.com/app/…), or AppIDs
       </p>
 
@@ -150,7 +150,7 @@ export default function HomePage() {
       />
 
       {/* Status + progress */}
-      {status && <p className="mb-3 text-gray-500 text-sm">{status}</p>}
+      {status && <p className="mb-3 text-sm text-gray-500">{status}</p>}
       {progress !== null && (
         <div className="mb-4 h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
           <div
@@ -167,11 +167,11 @@ export default function HomePage() {
           <p className="text-sm">No games added yet — search for a game above to get started.</p>
         </div>
       ) : displayedGames.length === 0 ? (
-        <div className="rounded-2xl border border-gray-300 border-dashed bg-gray-50/70 px-6 py-16 text-center dark:border-gray-700 dark:bg-gray-900/40">
-          <p className="font-medium text-gray-700 text-sm dark:text-gray-200">
+        <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50/70 px-6 py-16 text-center dark:border-gray-700 dark:bg-gray-900/40">
+          <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
             No saved games match the current filters.
           </p>
-          <p className="mt-2 text-gray-500 text-xs dark:text-gray-400">
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             Adjust the store chips, favorites filter, or your search term to see more games.
           </p>
         </div>

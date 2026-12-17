@@ -343,7 +343,7 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="font-semibold text-2xl">Profile</h1>
+        <h1 className="text-2xl font-semibold">Profile</h1>
         <Link
           href="/"
           className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs transition-colors hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
@@ -353,16 +353,16 @@ export default function ProfilePage() {
       </div>
 
       <section className="mb-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-        <h2 className="mb-1 font-medium text-sm">Account</h2>
-        <p className="text-gray-500 text-sm">Signed in as</p>
-        <p className="mt-1 break-all text-sm">{email || "-"}</p>
+        <h2 className="mb-1 text-sm font-medium">Account</h2>
+        <p className="text-sm text-gray-500">Signed in as</p>
+        <p className="mt-1 text-sm break-all">{email || "-"}</p>
       </section>
 
       <section className="mb-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="mb-1 font-medium text-sm">Password</h2>
-            <p className="text-gray-500 text-sm">Change your account password</p>
+            <h2 className="mb-1 text-sm font-medium">Password</h2>
+            <p className="text-sm text-gray-500">Change your account password</p>
           </div>
           <button
             type="button"
@@ -377,7 +377,7 @@ export default function ProfilePage() {
         {passwordFormOpen && (
           <form onSubmit={updatePasswordHandler} className="mt-4 space-y-3">
             <div>
-              <label htmlFor="new-password" className="mb-1 block font-medium text-xs">
+              <label htmlFor="new-password" className="mb-1 block text-xs font-medium">
                 New password
               </label>
               <input
@@ -392,12 +392,12 @@ export default function ProfilePage() {
                 }
                 placeholder="Enter new password"
                 disabled={passwordLoading}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
               />
             </div>
 
             <div>
-              <label htmlFor="confirm-password" className="mb-1 block font-medium text-xs">
+              <label htmlFor="confirm-password" className="mb-1 block text-xs font-medium">
                 Confirm password
               </label>
               <input
@@ -412,20 +412,20 @@ export default function ProfilePage() {
                 }
                 placeholder="Confirm new password"
                 disabled={passwordLoading}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
               />
             </div>
 
-            {passwordError && <p className="text-red-500 text-sm">{passwordError}</p>}
+            {passwordError && <p className="text-sm text-red-500">{passwordError}</p>}
 
             {passwordNotice && (
-              <p className="text-green-600 text-sm dark:text-green-400">{passwordNotice}</p>
+              <p className="text-sm text-green-600 dark:text-green-400">{passwordNotice}</p>
             )}
 
             <button
               type="submit"
               disabled={passwordLoading}
-              className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {passwordLoading ? "Updating..." : "Update password"}
             </button>
@@ -434,8 +434,8 @@ export default function ProfilePage() {
       </section>
 
       <section className="mb-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-        <h2 className="mb-1 font-medium text-sm">Steam Wishlist</h2>
-        <p className="mb-4 text-gray-500 text-sm">
+        <h2 className="mb-1 text-sm font-medium">Steam Wishlist</h2>
+        <p className="mb-4 text-sm text-gray-500">
           Visit{" "}
           <a
             href="https://steamcommunity.com/my/wishlist/"
@@ -456,7 +456,7 @@ export default function ProfilePage() {
             onChange={(e) => setSteamInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && saveSteamProfileId()}
             disabled={steamSaving || steamLoading || loading}
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800"
           />
           <button
             type="button"
@@ -480,7 +480,7 @@ export default function ProfilePage() {
               type="button"
               onClick={importSteamWishlist}
               disabled={steamLoading || steamSaving || loading}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {steamProgress
                 ? `Fetching games... ${steamProgress.done}/${steamProgress.total}`
@@ -499,15 +499,15 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {steamError && <p className="mt-3 text-red-500 text-sm">{steamError}</p>}
+        {steamError && <p className="mt-3 text-sm text-red-500">{steamError}</p>}
         {steamNotice && (
-          <p className="mt-3 text-green-600 text-sm dark:text-green-400">{steamNotice}</p>
+          <p className="mt-3 text-sm text-green-600 dark:text-green-400">{steamNotice}</p>
         )}
 
         {steamNotOnWishlist.length > 0 && (
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
-              <p className="font-medium text-gray-700 text-sm dark:text-gray-300">
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 {steamNotOnWishlist.length} game{steamNotOnWishlist.length !== 1 ? "s" : ""} not on
                 your wishlist
               </p>
@@ -515,7 +515,7 @@ export default function ProfilePage() {
                 type="button"
                 onClick={removeAllNotOnWishlist}
                 disabled={deletingAll || deletingAppid !== null}
-                className="text-red-600 text-xs hover:underline disabled:opacity-50 dark:text-red-400"
+                className="text-xs text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
               >
                 {deletingAll ? "Removing..." : "Remove all"}
               </button>
@@ -540,7 +540,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={() => removeNotOnWishlistGame(game.appid)}
                     disabled={deletingAppid === game.appid || deletingAll}
-                    className="shrink-0 rounded border border-red-300 px-2 py-1 text-red-600 text-xs hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
+                    className="shrink-0 rounded border border-red-300 px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
                   >
                     {deletingAppid === game.appid ? "..." : "Remove"}
                   </button>
@@ -552,19 +552,19 @@ export default function ProfilePage() {
       </section>
 
       <section className="rounded-2xl border border-red-200 bg-white p-5 dark:border-red-900/60 dark:bg-gray-900">
-        <h2 className="mb-1 font-medium text-red-700 text-sm dark:text-red-400">Delete account</h2>
-        <p className="mb-4 text-gray-500 text-sm">
+        <h2 className="mb-1 text-sm font-medium text-red-700 dark:text-red-400">Delete account</h2>
+        <p className="mb-4 text-sm text-gray-500">
           This permanently deletes your account and signs you out immediately.
         </p>
 
-        {displayedError && <p className="mt-3 text-red-500 text-sm">{displayedError}</p>}
-        {notice && <p className="mt-3 text-green-600 text-sm dark:text-green-400">{notice}</p>}
+        {displayedError && <p className="mt-3 text-sm text-red-500">{displayedError}</p>}
+        {notice && <p className="mt-3 text-sm text-green-600 dark:text-green-400">{notice}</p>}
 
         <button
           type="button"
           onClick={deleteAccount}
           disabled={loading || deleting}
-          className="mt-4 rounded-lg border border-red-300 px-4 py-2 font-medium text-red-700 text-sm hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
+          className="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
         >
           {deleting ? "Deleting account..." : "Delete my account"}
         </button>

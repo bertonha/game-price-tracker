@@ -83,7 +83,7 @@ export default function SignupPage() {
     >
       <AuthGoogleButton onClick={handleGoogleSignUp} disabled={loading} />
 
-      <div className="my-4 flex items-center gap-3 text-gray-400 text-xs">
+      <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
         <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
         <span>OR</span>
         <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
@@ -91,7 +91,7 @@ export default function SignupPage() {
 
       <form className="space-y-4" onSubmit={handleSignup}>
         <label className="block">
-          <span className="text-gray-600 text-sm dark:text-gray-300">Email</span>
+          <span className="text-sm text-gray-600 dark:text-gray-300">Email</span>
           <input
             type="email"
             value={email}
@@ -102,7 +102,7 @@ export default function SignupPage() {
         </label>
 
         <label className="block">
-          <span className="text-gray-600 text-sm dark:text-gray-300">Password</span>
+          <span className="text-sm text-gray-600 dark:text-gray-300">Password</span>
           <input
             type="password"
             value={password}
@@ -113,13 +113,13 @@ export default function SignupPage() {
           />
         </label>
 
-        {error && <p className="text-red-500 text-sm">{error}</p>}
-        {notice && <p className="text-green-600 text-sm dark:text-green-400">{notice}</p>}
+        {error && <p className="text-sm text-red-500">{error}</p>}
+        {notice && <p className="text-sm text-green-600 dark:text-green-400">{notice}</p>}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-gray-900 py-2.5 font-medium text-sm text-white disabled:opacity-60 dark:bg-white dark:text-gray-900"
+          className="w-full rounded-lg bg-gray-900 py-2.5 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-gray-900"
         >
           {loading ? "Creating account..." : "Create account"}
         </button>

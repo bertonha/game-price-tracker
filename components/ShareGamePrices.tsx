@@ -87,7 +87,7 @@ export default function ShareGamePrices({ appid, name, img }: Props) {
   }
 
   if (loading) {
-    return <p className="text-gray-400 text-sm">Loading prices…</p>;
+    return <p className="text-sm text-gray-400">Loading prices…</p>;
   }
 
   return (
@@ -96,13 +96,13 @@ export default function ShareGamePrices({ appid, name, img }: Props) {
       {best && <BestDealBanner bestStore={best.store} bestEdition={best.edition} />}
 
       {isTracked ? (
-        <p className="text-green-600 text-sm dark:text-green-400">✓ Already in your tracker</p>
+        <p className="text-sm text-green-600 dark:text-green-400">✓ Already in your tracker</p>
       ) : (
         <button
           type="button"
           onClick={addToTracker}
           disabled={tracking}
-          className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {tracking ? "Adding…" : "Track this game"}
         </button>

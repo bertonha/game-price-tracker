@@ -22,7 +22,7 @@ export default function BestDealBanner({
   const showDiscount = savings != null && steamListPrice && bestPrice;
 
   return (
-    <div className="flex items-center gap-2 rounded bg-gray-50 px-2 py-1 text-gray-500 text-xs dark:bg-gray-800">
+    <div className="flex items-center gap-2 rounded bg-gray-50 px-2 py-1 text-xs text-gray-500 dark:bg-gray-800">
       <span className="truncate">
         Best deal:{" "}
         {bestStore ? (
@@ -39,12 +39,12 @@ export default function BestDealBanner({
           className="ml-auto flex flex-shrink-0 items-stretch overflow-hidden rounded-sm"
           title={`${savings}% below Steam's list price of ${steamListPrice}`}
         >
-          <span className="flex items-center bg-[#4c6b22] px-1.5 font-bold text-[#a4d007] text-sm">
+          <span className="flex items-center bg-[#4c6b22] px-1.5 text-sm font-bold text-[#a4d007]">
             -{savings}%
           </span>
           <span className="flex flex-col items-end justify-center bg-[#1b2838] px-1.5 py-0.5 leading-tight">
-            <s className="text-[#738895] text-[9px]">{steamListPrice}</s>
-            <span className="text-[#beee11] text-[11px]">{bestPrice}</span>
+            <s className="text-[9px] text-[#738895]">{steamListPrice}</s>
+            <span className="text-[11px] text-[#beee11]">{bestPrice}</span>
           </span>
         </span>
       )}

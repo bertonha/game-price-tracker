@@ -117,7 +117,7 @@ export default function SearchBar({ onAdd, disabled }: Props) {
             if (e.key === "Escape") setShowSuggestions(false);
           }}
           placeholder="Game name, Steam URL, or AppID…"
-          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
           disabled={disabled}
           autoComplete="off"
         />
@@ -152,7 +152,7 @@ export default function SearchBar({ onAdd, disabled }: Props) {
         type="button"
         onClick={handleSubmit}
         disabled={disabled || loading || !query.trim()}
-        className="whitespace-nowrap rounded-lg bg-gray-900 px-4 py-2 font-medium text-sm text-white transition-opacity hover:opacity-85 disabled:opacity-40 dark:bg-white dark:text-gray-900"
+        className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-opacity hover:opacity-85 disabled:opacity-40 dark:bg-white dark:text-gray-900"
       >
         {loading ? "Adding…" : "Add game"}
       </button>
