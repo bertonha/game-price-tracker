@@ -1,5 +1,5 @@
 import { MIN_MATCH_SCORE, matchScore, STORE_EXCLUDE } from "@/lib/stores/match";
-import type { StorePrice } from "@/lib/types";
+import type { Edition, StorePrice } from "@/lib/types";
 
 const rateCache = new Map<string, Promise<number>>();
 
@@ -22,167 +22,146 @@ function getExchangeRate(from: string): Promise<number> {
   return rate;
 }
 
-const ALGOLIA_APP_ID = "QKNHP8TC3Y";
-const ALGOLIA_INDEX = "produits_br_spotlighted_desc";
-
-/** Public Algolia search key, as published in Instant Gaming's page HTML.
- *  It is rotated every so often, which makes every lookup 403 — `refreshApiKey`
- *  re-scrapes the current one so a rotation heals itself. */
-const DEFAULT_API_KEY = "93946b91c013211f842ddf1819ea880b";
-const KEY_SOURCE_URL = "https://www.instant-gaming.com/br/";
-
-let apiKey = DEFAULT_API_KEY;
-let pendingKeyRefresh: Promise<void> | null = null;
+/** Instant Gaming's product search. It replaced their Algolia index (which now
+ *  404s) — the URL and parameters mirror `window.searchEngineConfig` and the
+ *  `ProductSearchClient` in their site bundle. `country` makes the backend
+ *  return the SKUs sold in that region (e.g. the LATAM key for BR), so it
+ *  stands in for the old whitelist/blacklist filters. */
+const SEARCH_URL = "https://search.instant-gaming.com/search/products";
 
 const BROWSER_HEADERS = {
   "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:149.0) Gecko/20100101 Firefox/149.0",
   origin: "https://www.instant-gaming.com",
   referer: "https://www.instant-gaming.com/",
+  accept: "application/json",
 };
 
-function algoliaUrl(key: string): string {
-  return (
-    `https://qknhp8tc3y-dsn.algolia.net/1/indexes/${ALGOLIA_INDEX}/query?` +
-    new URLSearchParams({
-      "x-algolia-application-id": ALGOLIA_APP_ID,
-      "x-algolia-api-key": key,
-    }).toString()
-  );
+export function searchUrl(query: string): string {
+  return `${SEARCH_URL}?${new URLSearchParams({
+    lang: "br",
+    country: "BR",
+    q: query.toLowerCase(),
+    page: "1",
+    per_page: "60",
+    type: "Steam",
+  }).toString()}`;
 }
 
-/** Pull the current Algolia search key out of an Instant Gaming page. */
-export function extractAlgoliaKey(html: string): string | null {
-  return html.match(/algolia_key:\s*["']([a-z0-9]{32})["']/i)?.[1] ?? null;
-}
-
-/** Re-scrape the Algolia key, de-duplicating concurrent refreshes. */
-function refreshApiKey(): Promise<void> {
-  pendingKeyRefresh ??= (async () => {
-    try {
-      const res = await fetch(KEY_SOURCE_URL, {
-        headers: BROWSER_HEADERS,
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!res.ok) return;
-      const key = extractAlgoliaKey(await res.text());
-      if (key) apiKey = key;
-    } catch {
-      // Keep the current key; the next lookup retries.
-    } finally {
-      pendingKeyRefresh = null;
-    }
-  })();
-  return pendingKeyRefresh;
-}
-
-const FILTERS =
-  '(country_whitelist:"BR" OR country_whitelist:"worldwide" OR country_whitelist:"WW") AND (NOT country_blacklist:"BR") AND (type:"Steam")';
-
-interface AlgoliaHit {
+interface SearchDocument {
   prod_id?: number;
-  en_name?: string;
+  name?: string;
   seo_name?: string;
-  edition?: string;
   retail_currency?: string;
   currency_prices?: Partial<Record<string, number>>;
   is_dlc?: number;
 }
 
-interface AlgoliaResponse {
-  hits: AlgoliaHit[];
+interface SearchResponse {
+  hits: { document: SearchDocument }[];
+}
+
+/** Words that may follow a game's name in an edition's listing title —
+ *  "Code Vein II Deluxe Edition", "… Game of the Year Edition". Every trailing
+ *  word must be one of these, so a different game that shares the prefix
+ *  ("Elden Ring Nightreign Deluxe Edition") is not mistaken for an edition. */
+const EDITION_WORDS = new Set(
+  (
+    "edition cut deluxe ultimate premium gold complete definitive standard special " +
+    "collector collectors s goty game of the year director directors digital enhanced " +
+    "legendary super anniversary"
+  ).split(" "),
+);
+
+function words(s: string): string[] {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** The edition label of `title` relative to `baseName` ("Deluxe Edition"), or
+ *  null when `title` is not that game in other packaging. */
+export function editionLabel(baseName: string, title: string): string | null {
+  const base = words(baseName);
+  const full = words(title);
+  if (full.length <= base.length) return null;
+  if (base.some((w, i) => full[i] !== w)) return null;
+  const extra = full.slice(base.length);
+  if (!extra.every((w) => EDITION_WORDS.has(w))) return null;
+  // Keep the listing's own casing: drop as many leading words as the base has.
+  const label = title
+    .replace(/^[^a-z0-9]*/i, "")
+    .split(/\s+/)
+    .slice(baseName.trim().split(/\s+/).length)
+    .join(" ")
+    .replace(/^[\s\-–—:]+/, "");
+  return label || null;
 }
 
 function formatPrice(price: number): string {
   return `R$ ${price.toFixed(2).replace(".", ",")}`;
 }
 
-function search(body: string): Promise<Response> {
-  return fetch(algoliaUrl(apiKey), {
-    method: "POST",
-    headers: {
-      "content-type": "application/x-www-form-urlencoded",
-      accept: "application/json",
-      ...BROWSER_HEADERS,
-    },
-    body,
-    signal: AbortSignal.timeout(15_000),
-  });
+interface Candidate {
+  title: string;
+  price: string;
+  url: string;
+  score: number;
 }
 
 export async function fetchInstantGaming(name: string): Promise<StorePrice> {
   const query = name.split(" ").slice(0, 4).join(" ");
 
-  const body = JSON.stringify({
-    params:
-      `query=${encodeURIComponent(query)}` +
-      `&hitsPerPage=60` +
-      `&filters=${encodeURIComponent(FILTERS)}` +
-      `&page=0`,
-  });
-
   try {
-    let res = await search(body);
-
-    // A rotated key rejects every query with 403 — refresh it and retry once.
-    if (res.status === 403) {
-      await refreshApiKey();
-      res = await search(body);
-    }
-
+    const res = await fetch(searchUrl(query), {
+      headers: BROWSER_HEADERS,
+      signal: AbortSignal.timeout(15_000),
+    });
     if (!res.ok) return { price: "N/A", url: null };
 
-    const data: AlgoliaResponse = await res.json();
-    if (data.hits.length === 0) return { price: "N/A", url: null };
+    const data: SearchResponse = await res.json();
+    const docs = (data.hits ?? []).map((h) => h.document);
+    if (docs.length === 0) return { price: "N/A", url: null };
 
-    // Determine retail_currency from first hit (consistent across results)
-    const retailCurrency = data.hits[0]?.retail_currency ?? "EUR";
-    const eurToBrl = await getExchangeRate(retailCurrency);
+    // currency_prices values are in retail_currency — convert to BRL
+    const retailCurrency = docs[0]?.retail_currency ?? "EUR";
+    const toBrl = await getExchangeRate(retailCurrency);
 
-    // Separate base game from editions — hits with no `edition` field are the base game
-    let basePrice: string | null = null;
-    let baseUrl: string | null = null;
-    let bestBaseScore = 0;
-    const editions: {
-      name: string;
-      price: string | null;
-      url: string | null;
-    }[] = [];
-
-    for (const hit of data.hits) {
-      const title = hit.en_name ?? "";
+    const candidates: Candidate[] = [];
+    for (const doc of docs) {
+      const title = doc.name ?? "";
       if (!title) continue;
-      if (hit.is_dlc === 1 || STORE_EXCLUDE.test(title)) continue;
+      if (doc.is_dlc === 1 || STORE_EXCLUDE.test(title)) continue;
 
-      // currency_prices values are in retail_currency — convert to BRL
-      const priceInRetailCurrency = hit.currency_prices?.BRL;
+      const priceInRetailCurrency = doc.currency_prices?.BRL;
       if (!priceInRetailCurrency || priceInRetailCurrency <= 0) continue;
-      const brlPrice = priceInRetailCurrency * eurToBrl;
 
-      const seoName = hit.seo_name ?? "";
-      if (!seoName || !hit.prod_id) continue;
-      const url = `https://www.instant-gaming.com/br/${hit.prod_id}-comprar-${seoName}/?currency=BRL`;
+      if (!doc.seo_name || !doc.prod_id) continue;
+      const url = `https://www.instant-gaming.com/br/${doc.prod_id}-comprar-${doc.seo_name}/?currency=BRL`;
 
       const score = matchScore(name, title);
       if (score <= 0) continue;
 
-      const priceStr = formatPrice(brlPrice);
-
-      if (!hit.edition) {
-        if (score >= MIN_MATCH_SCORE && score > bestBaseScore) {
-          bestBaseScore = score;
-          basePrice = priceStr;
-          baseUrl = url;
-        }
-      } else {
-        // Alternate edition
-        editions.push({ name: hit.edition, price: priceStr, url });
-      }
+      candidates.push({ title, price: formatPrice(priceInRetailCurrency * toBrl), url, score });
     }
 
-    if (!basePrice || !baseUrl) return { price: "N/A", url: null };
+    let base: Candidate | null = null;
+    for (const c of candidates) {
+      if (c.score >= MIN_MATCH_SCORE && (!base || c.score > base.score)) base = c;
+    }
+    if (!base) return { price: "N/A", url: null };
+
+    const editions: Edition[] = [];
+    for (const c of candidates) {
+      if (c === base) continue;
+      const label = editionLabel(base.title, c.title);
+      if (label) editions.push({ name: label, price: c.price, url: c.url });
+    }
+
     return {
-      price: basePrice,
-      url: baseUrl,
+      price: base.price,
+      url: base.url,
       ...(editions.length > 0 ? { editions } : {}),
     };
   } catch {
