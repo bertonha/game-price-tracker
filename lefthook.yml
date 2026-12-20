@@ -4,10 +4,10 @@ pre-commit:
     biome:
       glob: "*.{ts,tsx,js,jsx,json,css}"
       exclude: "pnpm-lock.yaml"
-      run: npx biome check --write {staged_files}
+      run: pnpm exec biome check --write {staged_files}
       stage_fixed: true
     typecheck:
-      run: npx tsc --noEmit
+      run: pnpm exec tsc --noEmit
 
 pre-push:
   commands:
